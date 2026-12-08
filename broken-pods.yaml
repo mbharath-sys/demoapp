@@ -1,0 +1,41 @@
+# 1. ImagePullBackOff (typo in image tag)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: poc-image-error
+  labels:
+    app: poc-test
+spec:
+  containers:
+    - name: nginx
+      image: nginx:non-existent-tag-999
+---
+# 2. OOMKilled (memory limit too low for stress test)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: poc-oom-error
+  labels:
+    app: poc-test
+spec:
+  containers:
+    - name: memory-hog
+      image: polinux/stress
+      command: ["stress"]
+      args: ["--vm", "1", "--vm-bytes", "150M", "--vm-hang", "1"]
+      resources:
+        limits:
+          memory: "20Mi"
+---
+# 3. CrashLoopBackOff (missing required command / immediate exit)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: poc-crash-error
+  labels:
+    app: poc-test
+spec:
+  containers:
+    - name: crasher
+      image: busybox
+      command: ["sh", "-c", "echo 'Missing DB_HOST env var!' && exit 1"]
